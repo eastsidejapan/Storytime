@@ -24,12 +24,14 @@ jobs:
 
       - name: Unpack zip from anywhere in repo
         run: |
-          ZIP_FILE=$(find . -maxdepth 4 -name "*.zip" ! -name "Storytime-debug-apk*" | head -n 1)
+          ZIP_FILE=$(find . -maxdepth 5 -name "*.zip" ! -name "Storytime-debug-apk*" | head -n 1)
           if [ -n "$ZIP_FILE" ]; then
-            unzip -o "$ZIP_FILE"
-          fi
-          if [ -d Storytime ] && [ ! -f app/build.gradle.kts ]; then
-            cp -rn Storytime/* .
+            unzip -o "$ZIP_FILE" -d unpacked_tmp
+            if [ -d unpacked_tmp/Storytime ]; then
+              cp -rf unpacked_tmp/Storytime/* .
+            else
+              cp -rf unpacked_tmp/* .
+            fi
           fi
 
       - name: Install Android SDK Platform & Build Tools
