@@ -26,12 +26,16 @@ jobs:
         run: |
           ZIP_FILE=$(find . -maxdepth 5 -name "*.zip" ! -name "Storytime-debug-apk*" | head -n 1)
           if [ -n "$ZIP_FILE" ]; then
-            unzip -o "$ZIP_FILE" -d unpacked_tmp
-            if [ -d unpacked_tmp/Storytime ]; then
-              cp -rf unpacked_tmp/Storytime/* .
+            rm -rf unpacked_tmp
+            mkdir -p unpacked_tmp
+            unzip -q -o "$ZIP_FILE" -d unpacked_tmp
+            SRC_DIR=$(find unpacked_tmp -name "settings.gradle.kts" -exec dirname {} \; | head -n 1)
+            if [ -n "$SRC_DIR" ]; then
+              cp -rf "$SRC_DIR"/. .
             else
               cp -rf unpacked_tmp/* .
             fi
+            rm -rf unpacked_tmp
           fi
 
       - name: Install Android SDK Platform & Build Tools
